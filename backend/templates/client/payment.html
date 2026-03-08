@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИдёмВКино</title>
+  <link rel="stylesheet" href="{% static 'client/css/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'client/css/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+  </header>
+
+  <main>
+    <section class="ticket">
+      <header class="tichet__check">
+        <h2 class="ticket__check-title">Вы выбрали билеты:</h2>
+      </header>
+
+      <div class="ticket__info-wrapper">
+        <p class="ticket__info">На фильм: <span class="ticket__details ticket__title">{{ session.film.title }}</span></p>
+        <p class="ticket__info">Места:
+          <span class="ticket__details ticket__chairs">
+            {% for seat in seats %}Ряд {{ seat.row }}, место {{ seat.seat_number }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </span>
+        </p>
+        <p class="ticket__info">В зале: <span class="ticket__details ticket__hall">{{ session.hall.name }}</span></p>
+        <p class="ticket__info">Начало сеанса: <span class="ticket__details ticket__start">{{ session.time_start|time:'H:i' }}</span></p>
+        <p class="ticket__info">Стоимость: <span class="ticket__details ticket__cost">{{ total_price }}</span> рублей</p>
+
+        <form method="POST" action="{% url 'confirm_booking' %}">
+          {% csrf_token %}
+          <input type="hidden" name="session_id" value="{{ session.id }}">
+          <input type="hidden" name="seat_ids" value="{{ seat_ids }}">
+          <input type="hidden" name="name" value="{{ name }}">
+          <input type="hidden" name="email" value="{{ email }}">
+
+          <p class="ticket__info" style="margin-top:2rem;">
+            <label style="font-size:1.4rem;">Ваше имя:
+              <input type="text" name="name" value="{{ name }}" required
+                style="display:block; width:100%; padding:8px; margin-top:4px; font-size:1.6rem; border:1px solid #ccc;">
+            </label>
+          </p>
+          <p class="ticket__info" style="margin-top:1rem;">
+            <label style="font-size:1.4rem;">Ваш email:
+              <input type="email" name="email" value="{{ email }}" required
+                style="display:block; width:100%; padding:8px; margin-top:4px; font-size:1.6rem; border:1px solid #ccc;">
+            </label>
+          </p>
+
+          <button type="submit" class="acceptin-button">Получить код бронирования</button>
+        </form>
+
+        <p class="ticket__hint">После бронирования билет будет доступен в этом окне. Покажите QR-код нашему контролёру у входа в зал.</p>
+        <p class="ticket__hint">Приятного просмотра!</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

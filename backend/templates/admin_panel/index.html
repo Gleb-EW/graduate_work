@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИдёмВКино | Админка</title>
+  <link rel="stylesheet" href="{% static 'CSS/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+    <span class="page-header__subtitle">Администраторская</span>
+  </header>
+
+  <main class="conf-steps">
+
+    <!-- 1. Управление залами -->
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Управление залами</h2>
+      </header>
+      <div class="conf-step__wrapper">
+        <p class="conf-step__paragraph">Доступные залы:</p>
+        <ul class="conf-step__list">
+          {% for hall in halls %}
+          <li>{{ hall.name }}
+            <a href="{% url 'delete_hall' hall.id %}">
+              <button class="conf-step__button conf-step__button-trash"></button>
+            </a>
+          </li>
+          {% empty %}
+          <li>Залов пока нет</li>
+          {% endfor %}
+        </ul>
+        <form method="POST" action="{% url 'create_hall' %}">
+          {% csrf_token %}
+          <button type="submit" class="conf-step__button conf-step__button-accent">Создать зал</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. Конфигурация залов -->
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Конфигурация залов</h2>
+      </header>
+      <div class="conf-step__wrapper">
+        <p class="conf-step__paragraph">Выберите зал для конфигурации:</p>
+        <ul class="conf-step__selectors-box">
+          {% for hall in halls %}
+          <li>
+            <input type="radio" class="conf-step__radio" name="chairs-hall" value="{{ hall.id }}" onchange="document.getElementById('selected-hall-id').value=this.value">
+            <span class="conf-step__selector">{{ hall.name }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="POST" action="{% url 'configure_hall' %}">
+          {% csrf_token %}
+          <input type="hidden" name="hall_id" id="selected-hall-id" value="">
+          <p class="conf-step__paragraph">Укажите количество рядов и мест в ряду:</p>
+          <div class="conf-step__legend">
+            <label class="conf-step__label">Рядов, шт
+              <input type="text" class="conf-step__input" name="rows" placeholder="10">
+            </label>
+            <span class="multiplier">x</span>
+            <label class="conf-step__label">Мест, шт
+              <input type="text" class="conf-step__input" name="seats" placeholder="8">
+            </label>
+          </div>
+          <fieldset class="conf-step__buttons text-center">
+            <button type="button" class="conf-step__button conf-step__button-regular">Отмена</button>
+            <input type="submit" value="Сохранить" class="conf-step__button conf-step__button-accent">
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. Конфигурация цен -->
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Конфигурация цен</h2>
+      </header>
+      <div class="conf-step__wrapper">
+        <p class="conf-step__paragraph">Выберите зал:</p>
+        <ul class="conf-step__selectors-box">
+          {% for hall in halls %}
+          <li>
+            <input type="radio" class="conf-step__radio" name="prices-hall" value="{{ hall.id }}" onchange="document.getElementById('selected-price-hall-id').value=this.value">
+            <span class="conf-step__selector">{{ hall.name }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="POST" action="{% url 'set_prices' %}">
+          {% csrf_token %}
+          <input type="hidden" name="hall_id" id="selected-price-hall-id" value="">
+          <p class="conf-step__paragraph">Установите цены:</p>
+          <div class="conf-step__legend">
+            <label class="conf-step__label">Цена, рублей
+              <input type="text" class="conf-step__input" name="price_standard" placeholder="0">
+            </label>
+            за <span class="conf-step__chair conf-step__chair_standart"></span> обычные кресла
+          </div>
+          <div class="conf-step__legend">
+            <label class="conf-step__label">Цена, рублей
+              <input type="text" class="conf-step__input" name="price_vip" placeholder="0">
+            </label>
+            за <span class="conf-step__chair conf-step__chair_vip"></span> VIP кресла
+          </div>
+          <fieldset class="conf-step__buttons text-center">
+            <button type="button" class="conf-step__button conf-step__button-regular">Отмена</button>
+            <input type="submit" value="Сохранить" class="conf-step__button conf-step__button-accent">
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. Сетка сеансов -->
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Сетка сеансов</h2>
+      </header>
+      <div class="conf-step__wrapper">
+        <p class="conf-step__paragraph">
+          <a href="{% url 'add_film' %}">
+            <button class="conf-step__button conf-step__button-accent">Добавить фильм</button>
+          </a>
+          <a href="{% url 'add_session' %}">
+            <button class="conf-step__button conf-step__button-accent">Добавить сеанс</button>
+          </a>
+          <a href="{% url 'view_bookings' %}">
+            <button class="conf-step__button conf-step__button-accent">Просмотр бронирований</button>
+          </a>
+        </p>
+        <div class="conf-step__movies">
+          {% for film in films %}
+          <div class="conf-step__movie">
+            {% if film.poster %}
+            <img class="conf-step__movie-poster" alt="poster" src="{{ film.poster.url }}">
+            {% else %}
+            <img class="conf-step__movie-poster" alt="poster" src="{% static 'i/poster.png' %}">
+            {% endif %}
+            <h3 class="conf-step__movie-title">{{ film.title }}</h3>
+            <p class="conf-step__movie-duration">{{ film.duration }} минут</p>
+            <a href="{% url 'delete_film' film.id %}">
+              <button class="conf-step__button conf-step__button-trash"></button>
+            </a>
+          </div>
+          {% empty %}
+          <p>Фильмов пока нет</p>
+          {% endfor %}
+        </div>
+
+        <div class="conf-step__seances">
+          {% for hall in halls %}
+          <div class="conf-step__seances-hall">
+            <h3 class="conf-step__seances-title">{{ hall.name }}</h3>
+            <div class="conf-step__seances-timeline">
+              {% for session in hall.sessions.all %}
+              <div class="conf-step__seances-movie"
+                style="width: {{ session.film.duration|floatformat:0 }}px;
+                       left: {{ session.time_start|time:'H'|add:'0' }}px;">
+                <p class="conf-step__seances-movie-title">{{ session.film.title }}</p>
+                <p class="conf-step__seances-movie-start">{{ session.time_start|time:'H:i' }}</p>
+                <a href="{% url 'edit_session' session.id %}"><button class="conf-step__button" style="font-size:1rem; padding:2px 6px;">✎</button></a>
+                <a href="{% url 'delete_session' session.id %}"><button class="conf-step__button" style="font-size:1rem; padding:2px 6px;">✕</button></a>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <fieldset class="conf-step__buttons text-center">
+          <button class="conf-step__button conf-step__button-regular">Отмена</button>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- 5. Открыть продажи -->
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Открыть продажи</h2>
+      </header>
+      <div class="conf-step__wrapper text-center">
+        <p class="conf-step__paragraph">Всё готово, теперь можно:</p>
+        <form method="POST" action="{% url 'open_sales' %}">
+          {% csrf_token %}
+          <button type="submit" class="conf-step__button conf-step__button-accent">Открыть продажу билетов</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+  <script src="{% static 'js/accordeon.js' %}"></script>
+</body>
+</html>

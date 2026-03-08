@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИдёмВКино</title>
+  <link rel="stylesheet" href="{% static 'client/css/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'client/css/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+  </header>
+
+  <main>
+    <section class="ticket">
+      <header class="tichet__check">
+        <h2 class="ticket__check-title">Электронный билет</h2>
+      </header>
+
+      <div class="ticket__info-wrapper">
+        <p class="ticket__info">На фильм: <span class="ticket__details ticket__title">{{ booking.session.film.title }}</span></p>
+        <p class="ticket__info">Место: <span class="ticket__details ticket__chairs">Ряд {{ booking.seat.row }}, место {{ booking.seat.seat_number }}</span></p>
+        <p class="ticket__info">В зале: <span class="ticket__details ticket__hall">{{ booking.session.hall.name }}</span></p>
+        <p class="ticket__info">Начало сеанса: <span class="ticket__details ticket__start">{{ booking.session.time_start|time:'H:i' }}</span></p>
+        <p class="ticket__info">Код бронирования: <span class="ticket__details">{{ booking.booking_code }}</span></p>
+
+        {% if booking.qr_code %}
+        <img class="ticket__info-qr" src="{{ booking.qr_code.url }}" alt="QR-код">
+        {% endif %}
+
+        <p class="ticket__hint">Покажите QR-код нашему контролёру для подтверждения бронирования.</p>
+        <p class="ticket__hint">Приятного просмотра!</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

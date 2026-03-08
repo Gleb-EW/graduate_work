@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИдёмВКино</title>
+  <link rel="stylesheet" href="{% static 'client/css/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'client/css/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+  </header>
+
+  <nav class="page-nav">
+    {% for day in days %}
+    <a class="page-nav__day {% if day.is_today %}page-nav__day_today{% endif %} {% if day.is_chosen %}page-nav__day_chosen{% endif %} {% if day.is_weekend %}page-nav__day_weekend{% endif %}"
+       href="?date={{ day.date|date:'Y-m-d' }}">
+      <span class="page-nav__day-week">{{ day.weekday }}</span>
+      <span class="page-nav__day-number">{{ day.date|date:'d' }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <main>
+    {% for film in films %}
+    <section class="movie">
+      <div class="movie__info">
+        <div class="movie__poster">
+          {% if film.poster %}
+          <img class="movie__poster-image" alt="{{ film.title }}" src="{{ film.poster.url }}">
+          {% else %}
+          <img class="movie__poster-image" alt="{{ film.title }}" src="{% static 'client/i/poster1.jpg' %}">
+          {% endif %}
+        </div>
+        <div class="movie__description">
+          <h2 class="movie__title">{{ film.title }}</h2>
+          <p class="movie__synopsis">{{ film.description }}</p>
+          <p class="movie__data">
+            <span class="movie__data-duration">{{ film.duration }} минут</span>
+          </p>
+        </div>
+      </div>
+
+      {% for hall, sessions in film.sessions_by_hall.items %}
+      <div class="movie-seances__hall">
+        <h3 class="movie-seances__hall-title">{{ hall }}</h3>
+        <ul class="movie-seances__list">
+          {% for session in sessions %}
+          <li class="movie-seances__time-block">
+            <a class="movie-seances__time" href="{% url 'hall' session.id %}">
+              {{ session.time_start|time:'H:i' }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </section>
+    {% empty %}
+    <p style="color:white; font-size:1.6rem; padding:2rem;">Сеансов на этот день нет.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

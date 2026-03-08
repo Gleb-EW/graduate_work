@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Добавить сеанс | ИдёмВКино</title>
+  <link rel="stylesheet" href="{% static 'CSS/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+    <span class="page-header__subtitle">Администраторская</span>
+  </header>
+
+  <main class="conf-steps">
+    <section class="conf-step">
+      <header class="conf-step__header conf-step__header_opened">
+        <h2 class="conf-step__title">Добавить сеанс</h2>
+      </header>
+      <div class="conf-step__wrapper">
+        <form method="POST">
+          {% csrf_token %}
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label conf-step__label-fullsize">Фильм
+              <select class="conf-step__input" name="film_id" style="width:100%">
+                {% for film in films %}
+                <option value="{{ film.id }}">{{ film.title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </p>
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label conf-step__label-fullsize">Зал
+              <select class="conf-step__input" name="hall_id" style="width:100%">
+                {% for hall in halls %}
+                <option value="{{ hall.id }}">{{ hall.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </p>
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label">Дата
+              <input type="date" class="conf-step__input" name="date" required>
+            </label>
+          </p>
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label">Время начала
+              <input type="time" class="conf-step__input" name="time_start" required>
+            </label>
+          </p>
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label">Цена обычного места (руб.)
+              <input type="number" class="conf-step__input" name="price_standard" placeholder="200" required>
+            </label>
+          </p>
+          <p class="conf-step__paragraph">
+            <label class="conf-step__label">Цена VIP места (руб.)
+              <input type="number" class="conf-step__input" name="price_vip" placeholder="350" required>
+            </label>
+          </p>
+          <fieldset class="conf-step__buttons text-center">
+            <a href="{% url 'admin_index' %}">
+              <button type="button" class="conf-step__button conf-step__button-regular">Отмена</button>
+            </a>
+            <input type="submit" value="Сохранить" class="conf-step__button conf-step__button-accent">
+          </fieldset>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="{% static 'js/accordeon.js' %}"></script>
+</body>
+</html>

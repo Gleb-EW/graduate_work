@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИдёмВКино</title>
+  <link rel="stylesheet" href="{% static 'client/css/normalize.css' %}">
+  <link rel="stylesheet" href="{% static 'client/css/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-header__title">Идём<span>в</span>кино</h1>
+  </header>
+
+  <main>
+    <section class="buying">
+      <div class="buying__info">
+        <div class="buying__info-description">
+          <h2 class="buying__info-title">{{ session.film.title }}</h2>
+          <p class="buying__info-start">Начало сеанса: {{ session.time_start|time:'H:i' }}</p>
+          <p class="buying__info-hall">{{ session.hall.name }}</p>
+        </div>
+      </div>
+
+      <form method="POST" action="{% url 'booking' session.id %}">
+        {% csrf_token %}
+        <div class="buying-scheme">
+          <div class="buying-scheme__wrapper">
+            {% for row in seats %}
+            <div class="buying-scheme__row">
+              {% for seat in row %}
+              {% if seat.seat_type == 'disabled' %}
+              <span class="buying-scheme__chair buying-scheme__chair_disabled"></span>
+              {% elif seat.is_taken %}
+              <span class="buying-scheme__chair buying-scheme__chair_taken"></span>
+              {% elif seat.seat_type == 'vip' %}
+              <span class="buying-scheme__chair buying-scheme__chair_vip"
+                    data-seat-id="{{ seat.id }}"
+                    data-price="{{ session.price_vip }}"
+                    onclick="selectSeat(this)"></span>
+              {% else %}
+              <span class="buying-scheme__chair buying-scheme__chair_standart"
+                    data-seat-id="{{ seat.id }}"
+                    data-price="{{ session.price_standard }}"
+                    onclick="selectSeat(this)"></span>
+              {% endif %}
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="buying-scheme__legend">
+            <div class="col">
+              <p class="buying-scheme__legend-price">
+                <span class="buying-scheme__chair buying-scheme__chair_standart"></span>
+                Свободно (<span class="buying-scheme__legend-value">{{ session.price_standard }}</span> руб)
+              </p>
+              <p class="buying-scheme__legend-price">
+                <span class="buying-scheme__chair buying-scheme__chair_vip"></span>
+                Свободно VIP (<span class="buying-scheme__legend-value">{{ session.price_vip }}</span> руб)
+              </p>
+            </div>
+            <div class="col">
+              <p class="buying-scheme__legend-price">
+                <span class="buying-scheme__chair buying-scheme__chair_taken"></span> Занято
+              </p>
+              <p class="buying-scheme__legend-price">
+                <span class="buying-scheme__chair buying-scheme__chair_selected"></span> Выбрано
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <input type="hidden" name="seat_ids" id="selected-seats" value="">
+        <p style="color:white; text-align:center; font-size:1.4rem; margin-top:1rem;">
+          Выбрано мест: <span id="seat-count">0</span> | Сумма: <span id="total-price">0</span> руб
+        </p>
+        <button type="submit" class="acceptin-button">Забронировать</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    let selectedSeats = [];
+
+    function selectSeat(el) {
+      const seatId = el.dataset.seatId;
+      const price = parseInt(el.dataset.price);
+
+      if (el.classList.contains('buying-scheme__chair_selected')) {
+        el.classList.remove('buying-scheme__chair_selected');
+        if (el.classList.contains('buying-scheme__chair_vip')) {
+          el.classList.add('buying-scheme__chair_vip');
+        } else {
+          el.classList.add('buying-scheme__chair_standart');
+        }
+        selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+      } else {
+        el.classList.remove('buying-scheme__chair_standart', 'buying-scheme__chair_vip');
+        el.classList.add('buying-scheme__chair_selected');
+        selectedSeats.push({id: seatId, price: price});
+      }
+
+      document.getElementById('seat-count').textContent = selectedSeats.length;
+      document.getElementById('total-price').textContent = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      document.getElementById('selected-seats').value = selectedSeats.map(s => s.id).join(',');
+    }
+  </script>
+</body>
+</html>
