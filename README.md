@@ -7,29 +7,41 @@
 Есть админка для управления залами, фильмами и сеансами.
 
 ## Стек
-- Python 3.14 + Django 6.0
+- Python 3.14 + Django 6.0 + Django REST Framework
 - PostgreSQL
+- React + React Router + Vite
 - HTML, CSS, JavaScript
 
 ## Структура папок
 ```
 kinosite/
-└── backend/
-    ├── backend/       - настройки проекта
-    ├── cinema/        - основное приложение (модели, views, urls)
-    ├── static/        - css, js, картинки
-    ├── templates/     - html шаблоны
-    │   ├── admin_panel/
-    │   └── client/
-    ├── media/         - постеры фильмов и qr-коды
-    └── manage.py
+├── backend/           - Django backend
+│   ├── backend/       - настройки проекта
+│   ├── cinema/        - основное приложение (модели, views, urls, serializers)
+│   ├── static/        - css, js, картинки
+│   ├── templates/     - html шаблоны админки
+│   │   └── admin_panel/
+│   ├── media/         - постеры фильмов и qr-коды
+│   └── manage.py
+└── frontend/          - React frontend
+    ├── src/
+    │   ├── pages/     - страницы приложения
+    │   │   ├── IndexPage.jsx    - главная с афишей
+    │   │   ├── HallPage.jsx     - схема зала
+    │   │   ├── PaymentPage.jsx  - оформление брони
+    │   │   └── TicketPage.jsx   - билет с QR-кодом
+    │   ├── App.jsx    - роутинг
+    │   └── main.jsx   - точка входа
+    └── index.html
 ```
 
 ## Как запустить
 
-Сначала нужно установить зависимости:
+### Backend
+
+Установить зависимости:
 ```
-pip install django pillow qrcode psycopg2-binary
+pip install django djangorestframework django-cors-headers pillow qrcode psycopg2-binary
 ```
 
 Создать базу данных в PostgreSQL:
@@ -38,19 +50,7 @@ CREATE DATABASE kinosite;
 ALTER USER postgres WITH PASSWORD 'ваш_пароль';
 ```
 
-В файле backend/settings.py поменять пароль на свой:
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'kinosite',
-        'USER': 'postgres',
-        'PASSWORD': 'ваш_пароль',
-        'HOST': '127.0.0.1',
-        'PORT': '5432',
-    }
-}
-```
+В файле `backend/settings.py` поменять пароль на свой в блоке DATABASES.
 
 Применить миграции:
 ```
@@ -68,15 +68,28 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### Frontend
+```
+cd frontend
+npm install
+npm run dev
+```
+
 ## Страницы
 
-- `http://127.0.0.1:8000/` — главная для пользователей
-- `http://127.0.0.1:8000/admin-panel/login/` — вход для администратора
+**Пользователь** (React, http://localhost:5173):
+- `/` — главная с афишей и расписанием по датам
+- `/session/:id/hall` — схема зала с выбором мест
+- `/session/:id/booking` — оформление бронирования
+- `/ticket/:id` — билет с QR-кодом
+
+**Администратор** (Django, http://127.0.0.1:8000):
+- `http://127.0.0.1:8000/admin-panel/login/` — вход
 
 ## Что умеет администратор
 - создавать и редактировать залы
-- добавлять фильмы
-- создавать расписание сеансов
+- добавлять и удалять фильмы
+- создавать и редактировать расписание сеансов
 - настраивать цены на билеты
 - смотреть все бронирования
 

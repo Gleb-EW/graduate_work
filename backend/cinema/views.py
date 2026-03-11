@@ -279,6 +279,20 @@ def confirm_booking(request):
             qr = qrcode.make(f'Код: {booking_code} | Фильм: {session.film.title} | Зал: {session.hall.name} | Ряд: {seat.row}, Место: {seat.seat_number} | Сеанс: {session.date} {session.time_start}')
             buffer = BytesIO()
             qr.save(buffer, format='PNG')
+            buffer.seek(0)
+
+            booking = Booking(
+                session=session,
+                seat=seat,
+                name=name,
+                email=email,
+                booking_code=booking_code,
+            )
+            booking.qr_code.save(f'{booking_code}.png', File(buffer), save=False)
+            booking.save()
+
+        return redirect('ticket', booking_id=booking.id)
+    return redirect('client_index')
 
 
 def ticket_view(request, booking_id):
@@ -321,3 +335,73 @@ def delete_session(request, session_id):
     session = get_object_or_404(Session, id=session_id)
     session.delete()
     return redirect('admin_index')
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .serializers import FilmSerializer, SessionSerializer, SeatSerializer, BookingSerializer
+
+
+@api_view(['GET'])
+def api_sessions(request):
+    date_str = request.GET.get('date')
+    if date_str:
+        sessions = Session.objects.filter(date=date_str, hall__is_active=True).select_related('film', 'hall')
+    else:
+        sessions = Session.objects.filter(hall__is_active=True).select_related('film', 'hall')
+    serializer = SessionSerializer(sessions, many=True, context={'request': request})
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_hall(request, session_id):
+    session = get_object_or_404(Session, id=session_id)
+    taken_seat_ids = set(Booking.objects.filter(session=session).values_list('seat_id', flat=True))
+    seats = Seat.objects.filter(hall=session.hall).order_by('row', 'seat_number')
+    for seat in seats:
+        seat.is_taken = seat.id in taken_seat_ids
+    serializer = SeatSerializer(seats, many=True)
+    return Response({
+        'session': SessionSerializer(session, context={'request': request}).data,
+        'seats': serializer.data,
+    })
+
+
+@api_view(['POST'])
+def api_booking(request):
+    session_id = request.data.get('session_id')
+    seat_ids = request.data.get('seat_ids', [])
+    name = request.data.get('name', '').strip()
+    email = request.data.get('email', '').strip()
+
+    if not session_id or not seat_ids or not name or not email:
+        return Response({'error': 'Заполните все поля'}, status=400)
+
+    session = get_object_or_404(Session, id=session_id)
+
+    already_taken = Booking.objects.filter(session=session, seat_id__in=seat_ids).exists()
+    if already_taken:
+        return Response({'error': 'Одно или несколько мест уже заняты'}, status=400)
+
+    booking = None
+    for seat_id in seat_ids:
+        seat = get_object_or_404(Seat, id=seat_id)
+        booking_code = f'BOOK-{uuid.uuid4().hex[:8].upper()}'
+
+        qr = qrcode.make(f'Код: {booking_code} | Фильм: {session.film.title} | Зал: {session.hall.name} | Ряд: {seat.row}, Место: {seat.seat_number} | Сеанс: {session.date} {session.time_start}')
+        buffer = BytesIO()
+        qr.save(buffer, format='PNG')
+        buffer.seek(0)
+
+        booking = Booking(session=session, seat=seat, name=name, email=email, booking_code=booking_code)
+        booking.qr_code.save(f'{booking_code}.png', File(buffer), save=False)
+        booking.save()
+
+    serializer = BookingSerializer(booking, context={'request': request})
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_ticket(request, booking_id):
+    booking = get_object_or_404(Booking, id=booking_id)
+    serializer = BookingSerializer(booking, context={'request': request})
+    return Response(serializer.data)

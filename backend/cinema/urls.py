@@ -22,4 +22,8 @@ urlpatterns = [
     path('admin-panel/delete-film/<int:film_id>/', views.delete_film, name='delete_film'),
     path('admin-panel/edit-session/<int:session_id>/', views.edit_session, name='edit_session'),
     path('admin-panel/delete-session/<int:session_id>/', views.delete_session, name='delete_session'),
+    path('api/sessions/', views.api_sessions, name='api_sessions'),
+    path('api/hall/<int:session_id>/', views.api_hall, name='api_hall'),
+    path('api/booking/', views.api_booking, name='api_booking'),
+    path('api/ticket/<int:booking_id>/', views.api_ticket, name='api_ticket'),
 ]
